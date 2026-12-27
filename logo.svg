@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="38 73 1162 364" width="1162" height="364">
+  <defs>
+    <linearGradient id="fgBlue" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#7cc4ff"/>
+      <stop offset="0.42" stop-color="#2280ff"/>
+      <stop offset="1" stop-color="#0a2f8f"/>
+    </linearGradient>
+    <linearGradient id="fgDark" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#3d4a63"/>
+      <stop offset="0.5" stop-color="#121b2e"/>
+      <stop offset="1" stop-color="#05080f"/>
+    </linearGradient>
+  </defs>
+
+  <!-- السووش الأزرق حول المونوجرام -->
+  <ellipse cx="250" cy="235" rx="200" ry="122" transform="rotate(-25 250 235)"
+           fill="none" stroke="url(#fgBlue)" stroke-width="26" stroke-linecap="round"/>
+
+  <!-- M الكحلي -->
+  <text x="340" y="385" text-anchor="middle"
+        font-family="'Arial Black','Segoe UI Black',Arial,sans-serif"
+        font-weight="900" font-style="italic" font-size="330" fill="url(#fgDark)">M</text>
+
+  <!-- S الأزرق -->
+  <text x="155" y="385" text-anchor="middle"
+        font-family="'Arial Black','Segoe UI Black',Arial,sans-serif"
+        font-weight="900" font-style="italic" font-size="330" fill="url(#fgBlue)">S</text>
+
+  <!-- الكلمة -->
+  <text x="500" y="370" font-family="'Arial Black','Segoe UI Black',Arial,sans-serif"
+        font-weight="900" font-size="150" textLength="245" lengthAdjust="spacingAndGlyphs"
+        fill="url(#fgDark)">Sik</text>
+  <text x="775" y="370" font-family="'Arial Black','Segoe UI Black',Arial,sans-serif"
+        font-weight="900" font-size="150" textLength="415" lengthAdjust="spacingAndGlyphs"
+        fill="#2280ff">Mako</text>
+
+  <!-- الخط والشرطات -->
+  <rect x="500" y="415" width="155" height="11" rx="5" fill="#2280ff"/>
+  <path d="M690 396 L712 396 L690 445 L668 445 Z" fill="#4f9bff"/>
+  <path d="M726 396 L748 396 L726 445 L704 445 Z" fill="#2280ff"/>
+  <path d="M762 396 L784 396 L762 445 L740 445 Z" fill="#121b2e"/>
+  <rect x="835" y="415" width="355" height="11" rx="5" fill="#2280ff"/>
+</svg>

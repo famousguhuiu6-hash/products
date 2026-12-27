@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="smBlue" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#7cc4ff"/>
+      <stop offset="0.42" stop-color="#2280ff"/>
+      <stop offset="1" stop-color="#0a2f8f"/>
+    </linearGradient>
+    <linearGradient id="smDark" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#3d4a63"/>
+      <stop offset="0.5" stop-color="#121b2e"/>
+      <stop offset="1" stop-color="#05080f"/>
+    </linearGradient>
+  </defs>
+
+  <!-- السووش الأزرق (المدار) -->
+  <ellipse cx="200" cy="200" rx="176" ry="112" transform="rotate(-24 200 200)"
+           fill="none" stroke="url(#smBlue)" stroke-width="24" stroke-linecap="round"/>
+
+  <!-- حرف M الكحلي -->
+  <text x="222" y="316" text-anchor="middle"
+        font-family="'Arial Black','Segoe UI Black',Arial,sans-serif"
+        font-weight="900" font-style="italic" font-size="292" fill="url(#smDark)">M</text>
+
+  <!-- حرف S الأزرق -->
+  <text x="116" y="316" text-anchor="middle"
+        font-family="'Arial Black','Segoe UI Black',Arial,sans-serif"
+        font-weight="900" font-style="italic" font-size="292" fill="url(#smBlue)">S</text>
+</svg>
