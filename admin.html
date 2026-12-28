@@ -311,13 +311,13 @@ function flash(msg){
 function persist(){
   try{ window.SM.save(items); return true; }
   catch(e){
-    flash("التخزين اتملى! صغّر الصور أو قلّل عددها");
+    flash("مساحة التخزين امتلّت — شيل صورة قديمة أو استخدم صور أصغر");
     return false;
   }
 }
 
 /* تصغير الصورة وضغطها قبل الحفظ (عشان مساحة المتصفح) */
-function readAndResize(file, maxW = 900, quality = 0.82){
+function readAndResize(file, maxW = 640, quality = 0.6){
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = ev => {
@@ -335,6 +335,22 @@ function readAndResize(file, maxW = 900, quality = 0.82){
     };
     reader.onerror = () => reject(new Error("فشل قراءة الملف"));
     reader.readAsDataURL(file);
+  });
+}
+/* ضغط صورة محفوظة (Base64) من قبل عشان توفّر مساحة */
+function shrinkDataUrl(dataUrl, maxW = 640, quality = 0.6){
+  return new Promise(resolve => {
+    const im = new Image();
+    im.onload = () => {
+      let w = im.width, h = im.height;
+      if(w > maxW){ h = Math.round(h * maxW / w); w = maxW; }
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(im, 0, 0, w, h);
+      resolve(c.toDataURL("image/jpeg", quality));
+    };
+    im.onerror = () => resolve(dataUrl);
+    im.src = dataUrl;
   });
 }
 function updatePreview(){
@@ -542,6 +558,18 @@ $("#cpSave").onclick = () => {
 
 /* تشغيل */
 render();
+
+/* ضغط أوتوماتيكي للصور القديمة الكبيرة عشان توفّر مساحة */
+(async () => {
+  let changed = false;
+  for(const p of items){
+    if(typeof p.img === "string" && p.img.startsWith("data:image") && p.img.length > 150000){
+      const small = await shrinkDataUrl(p.img, 640, 0.6);
+      if(small.length < p.img.length){ p.img = small; changed = true; }
+    }
+  }
+  if(changed){ persist(); render(); flash("تم ضغط الصور القديمة لتوفير مساحة ✓"); }
+})();
 </script>
 </body>
 </html>

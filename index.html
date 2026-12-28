@@ -476,7 +476,7 @@ let PRODUCTS = window.SM.load();
 let state = { cond:"all", cat:"الكل", q:"", sort:"pop" };
 let cart = JSON.parse(localStorage.getItem("seekmako_cart") || "[]");
 
-const CATS = [...new Set(PRODUCTS.map(p => p.cat))];
+let CATS = [...new Set(PRODUCTS.map(p => p.cat))];
 const $ = s => document.querySelector(s);
 // لو فيه صورة مرفوعة بنستخدمها، وإلا نولّد صورة من الوصف
 const imgUrl = p => p.img || `/api/ide/v1/text_to_image?prompt=${encodeURIComponent(p.prompt || p.name)}&image_size=landscape_4_3`;
@@ -484,8 +484,8 @@ const fmt = n => n.toLocaleString("ar-EG");
 
 /* ============ Render chips ============ */
 function renderChips(){
-  $("#chips").innerHTML = [`<button class="chip active" data-cat="الكل">كل الأقسام</button>`]
-    .concat(CATS.map(c => `<button class="chip" data-cat="${c}">${c}</button>`)).join("");
+  $("#chips").innerHTML = [`<button class="chip ${state.cat === "الكل" ? "active" : ""}" data-cat="الكل">كل الأقسام</button>`]
+    .concat(CATS.map(c => `<button class="chip ${state.cat === c ? "active" : ""}" data-cat="${c}">${c}</button>`)).join("");
   document.querySelectorAll("#chips .chip").forEach(b => b.onclick = () => {
     document.querySelectorAll("#chips .chip").forEach(x => x.classList.remove("active"));
     b.classList.add("active");
@@ -518,7 +518,7 @@ function renderGrid(){
   g.innerHTML = list.map(p => `
     <article class="card" data-id="${p.id}">
       <div class="thumb">
-        <img src="${imgUrl(p)}" alt="${p.name}" loading="lazy" onerror="this.style.opacity=0">
+        <img src="${imgUrl(p)}" alt="${p.name}" loading="lazy">
         <span class="cond ${p.cond}">${p.cond === "new" ? "✔ جديد" : "♻ مستعمل"}</span>
         ${p.old ? `<span class="discount">-${Math.round((1 - p.price/p.old)*100)}%</span>` : ""}
       </div>
@@ -550,7 +550,7 @@ function openModal(id){
   const p = PRODUCTS.find(x => x.id === id);
   $("#modalCard").innerHTML = `
     <button class="close" id="modalClose">✕</button>
-    <div class="m-img"><img src="${imgUrl(p)}" alt="${p.name}" onerror="this.style.opacity=0"></div>
+    <div class="m-img"><img src="${imgUrl(p)}" alt="${p.name}"></div>
     <div class="modal-info">
       <span class="cond ${p.cond}" style="position:static;width:max-content">${p.cond === "new" ? "✔ جديد" : "♻ مستعمل"}</span>
       <span class="cat-label">${p.cat}</span>
@@ -609,7 +609,7 @@ function renderCart(){
     const p = PRODUCTS.find(x => x.id === c.id);
     if(!p) return "";
     return `<div class="ci">
-      <img src="${imgUrl(p)}" alt="${p.name}" onerror="this.style.opacity=0">
+      <img src="${imgUrl(p)}" alt="${p.name}">
       <div class="info">
         <h5>${p.name}</h5>
         <span class="cprice">${fmt(p.price)} ج.م</span>
@@ -660,6 +660,30 @@ document.querySelectorAll("#condSeg button").forEach(b => b.onclick = () => {
   state.cond = b.dataset.cond;
   renderGrid();
 });
+
+/* ============ إعادة تحميل البيانات فورًا لو الإدارة عدّلت المنتجات ============ */
+function refreshProducts(){
+  PRODUCTS = window.SM.load();
+  CATS = [...new Set(PRODUCTS.map(p => p.cat))];
+  renderChips();
+  renderGrid();
+  renderCart();
+}
+// لما صفحة الإدارة تحفظ، التاب ده يتحدّث لوحده
+window.addEventListener("storage", e => { if(!e.key || e.key === window.SM.KEY) refreshProducts(); });
+// ولما ترجع للتاب تاني
+document.addEventListener("visibilitychange", () => { if(!document.hidden) refreshProducts(); });
+window.addEventListener("focus", refreshProducts);
+
+/* صورة بديلة لو الصورة مش موجودة */
+document.addEventListener("error", e => {
+  const t = e.target;
+  if(t && t.tagName === "IMG" && !t.dataset.fb){
+    t.dataset.fb = "1";
+    t.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480"><rect width="640" height="480" fill="#1b2436"/><text x="320" y="248" text-anchor="middle" fill="#93a1bd" font-family="Tahoma,Arial" font-size="30">سيك ماكو</text></svg>');
+  }
+}, true);
 
 /* ============ Init ============ */
 renderChips();
