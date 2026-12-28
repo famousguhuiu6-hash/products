@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة الإدارة | سيجماكو</title>
+<style>
+  :root{
+    --bg:#0b0f19; --bg-2:#111726; --card:#151c2c; --card-2:#1b2436;
+    --line:#26314a; --text:#e8edf7; --muted:#93a1bd;
+    --brand:#22d3a6; --brand-2:#12b98d; --accent:#ffb020; --danger:#ff5c5c;
+    --shadow:0 10px 30px rgba(0,0,0,.35); --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI","Tahoma",system-ui,sans-serif;
+    background:radial-gradient(900px 500px at 100% -10%, rgba(34,211,166,.10), transparent 60%), var(--bg);
+    color:var(--text); line-height:1.6; min-height:100vh;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  input,select,textarea{font-family:inherit}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+
+  header{position:sticky;top:0;z-index:40;background:rgba(11,15,25,.85);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:14px;height:70px}
+  .logo{display:flex;align-items:center;font-weight:800}
+  .logo .mark{display:flex;align-items:center;border-radius:12px;flex:none;
+    background:#fff;box-shadow:0 5px 14px rgba(0,0,0,.28);padding:5px 12px}
+  .logo .mark img{display:block;height:34px;width:auto}
+  .nav .sep{width:1px;height:26px;background:var(--line)}
+  .nav .tag{color:var(--muted);font-weight:700;font-size:15px}
+  .nav .back{padding:9px 16px;border-radius:11px;background:var(--card);
+    border:1px solid var(--line);font-weight:700;font-size:14px;transition:.2s;white-space:nowrap}
+  .nav .back:hover{border-color:var(--brand);color:var(--brand)}
+  .nav-actions{margin-inline-start:auto;display:flex;gap:8px}
+
+  /* شاشة القفل */
+  .lock{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:18px;
+    background:radial-gradient(700px 400px at 50% 0%, rgba(34,211,166,.12), transparent 60%), rgba(11,15,25,.96);
+    backdrop-filter:blur(8px)}
+  .lock.hidden{display:none}
+  .lock-box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px;
+    width:min(380px,94vw);text-align:center;box-shadow:var(--shadow)}
+  .lock-box .mark{width:58px;height:58px;border-radius:16px;margin:0 auto 16px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--brand),#0ea5a0);color:#04170f;font-size:28px}
+  .lock-box h2{font-size:21px;margin-bottom:5px}
+  .lock-box p{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .lock-box input{width:100%;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;
+    padding:13px 15px;color:var(--text);font-size:16px;outline:none;text-align:center;letter-spacing:2px}
+  .lock-box input:focus{border-color:var(--brand)}
+  .lock-box .btn{width:100%;justify-content:center;margin-top:12px}
+  .lock-err{color:var(--danger);font-size:13.5px;font-weight:700;min-height:20px;margin-top:10px}
+
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;
+    font-weight:700;font-size:14.5px;transition:.2s;border:1px solid transparent}
+  .btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#04170f}
+  .btn-primary:hover{transform:translateY(-1px)}
+  .btn-ghost{background:var(--card);border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--brand);color:var(--brand)}
+  .btn-danger{background:rgba(255,92,92,.14);color:var(--danger);border-color:rgba(255,92,92,.3)}
+  .btn-danger:hover{background:var(--danger);color:#fff}
+
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:24px 0 12px}
+  .toolbar h1{font-size:23px;font-weight:800;margin-inline-end:auto}
+  .search{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:0 14px;min-width:220px;flex:1;max-width:340px}
+  .search input{flex:1;background:none;border:0;outline:none;color:var(--text);padding:12px 0;font-size:15px}
+  .search:focus-within{border-color:var(--brand)}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:8px 0 22px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .stat b{display:block;font-size:26px;color:var(--brand)}
+  .stat.warn b{color:var(--danger)}
+  .stat span{color:var(--muted);font-size:14px}
+
+  .list{display:flex;flex-direction:column;gap:12px;padding-bottom:60px}
+  .row{display:grid;grid-template-columns:64px 1fr auto auto auto;gap:14px;align-items:center;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;transition:.2s}
+  .row:hover{border-color:#33425f}
+  .row img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--card-2)}
+  .r-name{font-weight:700;font-size:15.5px}
+  .r-sub{color:var(--muted);font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:3px}
+  .chip-cond{padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800}
+  .chip-cond.new{background:rgba(34,211,166,.15);color:var(--brand)}
+  .chip-cond.used{background:rgba(255,176,32,.16);color:var(--accent)}
+  .r-price{font-weight:800;color:var(--brand);font-size:16px;white-space:nowrap}
+  .r-price small{color:var(--muted);font-weight:600;font-size:12px}
+  .qty-ctl{display:inline-flex;align-items:center;background:var(--bg-2);border:1px solid var(--line);
+    border-radius:11px;padding:3px;gap:2px}
+  .qty-ctl button{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:17px}
+  .qty-ctl button:hover{background:var(--brand);color:#04170f}
+  .qty-ctl input{width:52px;text-align:center;background:none;border:0;outline:none;color:var(--text);
+    font-weight:800;font-size:15px}
+  .qty-ctl.low input{color:var(--danger)}
+  .r-actions{display:flex;gap:6px}
+  .ibtn{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--bg-2);
+    border:1px solid var(--line);font-size:16px;transition:.2s}
+  .ibtn:hover{border-color:var(--brand);color:var(--brand)}
+  .ibtn.del:hover{border-color:var(--danger);color:var(--danger)}
+  .empty{text-align:center;color:var(--muted);padding:60px 20px}
+  .empty div{font-size:46px;margin-bottom:8px}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:.25s;z-index:80}
+  .overlay.open{opacity:1;visibility:visible}
+  .modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;
+    opacity:0;visibility:hidden;transition:.25s}
+  .modal.open{opacity:1;visibility:visible}
+  .modal-card{background:var(--bg-2);border:1px solid var(--line);border-radius:20px;width:min(680px,96vw);
+    max-height:92vh;overflow-y:auto;transform:translateY(14px);transition:.25s;box-shadow:var(--shadow)}
+  .modal.open .modal-card{transform:translateY(0)}
+  .m-head{display:flex;align-items:center;justify-content:space-between;padding:20px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:var(--bg-2);z-index:2}
+  .m-head h3{font-size:19px}
+  .m-body{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:13.5px;color:var(--muted);font-weight:700}
+  .field input,.field select,.field textarea{background:var(--card);border:1px solid var(--line);border-radius:11px;
+    padding:11px 13px;color:var(--text);font-size:15px;outline:none;width:100%}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand)}
+  .field textarea{resize:vertical;min-height:78px}
+  .img-up{display:flex;gap:14px;align-items:center;background:var(--card);border:1px dashed var(--line);
+    border-radius:12px;padding:12px}
+  .preview{width:100px;height:100px;flex:0 0 100px;border-radius:10px;background:var(--bg-2);
+    border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);font-size:30px;overflow:hidden}
+  .preview img{width:100%;height:100%;object-fit:cover}
+  .img-up-act{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .img-up-act .btn{padding:9px 14px;font-size:14px}
+  .img-up-act .hint{color:var(--muted);font-size:12.5px}
+  .m-foot{padding:16px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-start;
+    position:sticky;bottom:0;background:var(--bg-2)}
+  .modal-card.sm{width:min(430px,94vw)}
+  .pw-err{color:var(--danger);font-size:13.5px;font-weight:700;min-height:18px}
+
+  /* Toast */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(140%);
+    background:var(--brand);color:#04170f;padding:12px 22px;border-radius:12px;font-weight:700;
+    box-shadow:var(--shadow);z-index:200;transition:.3s}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:760px){
+    .row{grid-template-columns:56px 1fr;grid-template-areas:"img main" "price qty" "acts acts";gap:10px}
+    .row img{grid-area:img}.r-main{grid-area:main}.r-price{grid-area:price}.qty-ctl{grid-area:qty;justify-self:end}
+    .r-actions{grid-area:acts;justify-content:flex-end}
+    .stats{grid-template-columns:1fr}
+    .m-body{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= شاشة القفل ================= -->
+<div class="lock" id="lock">
+  <div class="lock-box">
+    <div class="mark">⚙</div>
+    <h2>لوحة الإدارة</h2>
+    <p>ادخل كلمة السر للوصول لإدارة المنتجات</p>
+    <input type="password" id="pw" placeholder="••••" autocomplete="off">
+    <button class="btn btn-primary" id="pwGo">🔓 دخول</button>
+    <div class="lock-err" id="pwErr"></div>
+  </div>
+</div>
+
+<header>
+  <div class="wrap nav">
+    <span class="logo">
+      <span class="mark"><img src="logo.svg" alt="Sik Mako"></span>
+    </span>
+    <span class="sep"></span>
+    <span class="tag">لوحة إدارة المنتجات</span>
+    <div class="nav-actions">
+      <button class="back" id="pwBtn">🔑 كلمة السر</button>
+      <a class="back" href="index.html">↪ عرض الموقع</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <h1>إدارة المنتجات والكميات</h1>
+    <label class="search"><span>🔎</span>
+      <input type="text" id="q" placeholder="ابحث بالاسم أو القسم...">
+    </label>
+    <button class="btn btn-primary" id="addBtn">➕ إضافة منتج</button>
+    <button class="btn btn-ghost" id="resetBtn">↺ إرجاع الافتراضي</button>
+    <button class="btn btn-ghost" id="exportBtn">⬇️ تصدير ملف البيانات</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="stCount">0</b><span>إجمالي المنتجات</span></div>
+    <div class="stat"><b id="stQty">0</b><span>إجمالي القطع المتاحة</span></div>
+    <div class="stat warn"><b id="stOut">0</b><span>منتجات خلصت من المخزون</span></div>
+  </div>
+
+  <div class="list" id="list"></div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="m-head">
+      <h3 id="mTitle">إضافة منتج</h3>
+      <button class="ibtn" id="mClose">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="field full">
+        <label>صورة المنتج</label>
+        <div class="img-up">
+          <div class="preview" id="f_preview"><span>🖼️</span></div>
+          <div class="img-up-act">
+            <label class="btn btn-ghost" style="cursor:pointer;width:max-content">
+              📷 اختار صورة من الجهاز
+              <input type="file" id="f_img" accept="image/*" hidden>
+            </label>
+            <button class="btn btn-danger" id="f_imgRemove" type="button" style="width:max-content">🗑 إزالة الصورة</button>
+            <span class="hint">ينفع JPG / PNG — بيتم تصغيرها وضغطها تلقائي عشان مساحة التخزين.</span>
+          </div>
+        </div>
+      </div>
+      <div class="field full">
+        <label>اسم المنتج</label>
+        <input id="f_name" type="text" placeholder="مثال: كارت شاشة RTX 3060">
+      </div>
+      <div class="field">
+        <label>القسم</label>
+        <input id="f_cat" type="text" list="cats" placeholder="مثال: كروت شاشة">
+        <datalist id="cats"></datalist>
+      </div>
+      <div class="field">
+        <label>الحالة</label>
+        <select id="f_cond"><option value="new">جديد</option><option value="used">مستعمل</option></select>
+      </div>
+      <div class="field">
+        <label>السعر (ج.م)</label>
+        <input id="f_price" type="number" min="0" value="0">
+      </div>
+      <div class="field">
+        <label>السعر قبل الخصم (اختياري)</label>
+        <input id="f_old" type="number" min="0" value="0">
+      </div>
+      <div class="field">
+        <label>الكمية المتاحة</label>
+        <input id="f_stock" type="number" min="0" value="0">
+      </div>
+      <div class="field">
+        <label>التقييم (من 5)</label>
+        <input id="f_rating" type="number" min="0" max="5" step="0.1" value="4.5">
+      </div>
+      <div class="field full">
+        <label>المواصفات (سطر مختصر)</label>
+        <input id="f_specs" type="text" placeholder="مثال: 8GB GDDR6 • يشتغل 1440p">
+      </div>
+      <div class="field full">
+        <label>المميزات (كل ميزة في سطر)</label>
+        <textarea id="f_feats" placeholder="ضمان سنة&#10;حالة المصنع"></textarea>
+      </div>
+      <div class="field full">
+        <label>وصف الصورة (بديل تلقائي — يُستخدم لو مفيش صورة مرفوعة)</label>
+        <input id="f_prompt" type="text" placeholder="مثال: nvidia rtx graphics card product shot">
+      </div>
+    </div>
+    <div class="m-foot">
+      <button class="btn btn-primary" id="mSave">💾 حفظ</button>
+      <button class="btn btn-ghost" id="mCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= تغيير كلمة السر ================= -->
+<div class="overlay" id="pwOverlay"></div>
+<div class="modal" id="pwModal">
+  <div class="modal-card sm">
+    <div class="m-head">
+      <h3>تغيير كلمة السر</h3>
+      <button class="ibtn" id="pwClose">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="field full"><label>كلمة السر الحالية</label><input type="password" id="cpCur"></div>
+      <div class="field full"><label>كلمة السر الجديدة</label><input type="password" id="cpNew"></div>
+      <div class="field full"><label>تأكيد كلمة السر الجديدة</label><input type="password" id="cpCf"></div>
+      <div class="pw-err" id="cpErr" style="grid-column:1/-1"></div>
+    </div>
+    <div class="m-foot">
+      <button class="btn btn-primary" id="cpSave">💾 حفظ</button>
+      <button class="btn btn-ghost" id="cpCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">تم الحفظ ✓</div>
+
+<script src="data.js"></script>
+<script src="products.js"></script>
+<script>
+let items = window.SM.load();
+let editingId = null; // null = إضافة جديد
+let filter = "";
+let currentImg = "";   // صورة المنتج (Base64) أثناء التعديل
+const $ = s => document.querySelector(s);
+const fmt = n => Number(n || 0).toLocaleString("ar-EG");
+/* صورة المنتج: المرفوعة لو موجودة، وإلا صورة محلية مدمجة فيها اسم القطعة (مش محتاجة نت) */
+function phTile(name, cat){
+  const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240">'
+    + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2436"/><stop offset="1" stop-color="#0f1626"/></linearGradient></defs>'
+    + '<rect width="320" height="240" fill="url(#g)"/>'
+    + '<text x="160" y="104" text-anchor="middle" fill="#22d3a6" font-family="Tahoma,Arial" font-size="18" font-weight="bold">سيجماكو</text>'
+    + '<text x="160" y="136" text-anchor="middle" fill="#e8edf7" font-family="Tahoma,Arial" font-size="14">' + esc(name) + '</text>'
+    + '</svg>';
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+const imgUrl = p => p.img || phTile(p.name, p.cat);
+
+/* حفظ + إشعار */
+let toastTimer;
+function flash(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1500);
+}
+function persist(){
+  try{ return window.SM.save(items); }
+  catch(e){
+    flash("مساحة التخزين امتلّت — شيل صورة قديمة أو استخدم صور أصغر");
+    return null;
+  }
+}
+
+/* تصغير الصورة وضغطها قبل الحفظ (عشان مساحة المتصفح) */
+function readAndResize(file, maxW = 640, quality = 0.6){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if(w > maxW){ h = Math.round(h * maxW / w); w = maxW; }
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => reject(new Error("صورة غير صالحة"));
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => reject(new Error("فشل قراءة الملف"));
+    reader.readAsDataURL(file);
+  });
+}
+/* ضغط صورة محفوظة (Base64) من قبل عشان توفّر مساحة */
+function shrinkDataUrl(dataUrl, maxW = 640, quality = 0.6){
+  return new Promise(resolve => {
+    const im = new Image();
+    im.onload = () => {
+      let w = im.width, h = im.height;
+      if(w > maxW){ h = Math.round(h * maxW / w); w = maxW; }
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(im, 0, 0, w, h);
+      resolve(c.toDataURL("image/jpeg", quality));
+    };
+    im.onerror = () => resolve(dataUrl);
+    im.src = dataUrl;
+  });
+}
+function updatePreview(){
+  $("#f_preview").innerHTML = currentImg ? `<img src="${currentImg}" alt="">` : `<span>🖼️</span>`;
+}
+
+/* رسم القائمة */
+function visible(){
+  const q = filter.trim();
+  if(!q) return items;
+  return items.filter(p => (p.name + " " + p.cat).includes(q));
+}
+function render(){
+  const list = visible();
+  const box = $("#list");
+  if(!list.length){
+    box.innerHTML = `<div class="empty"><div>📦</div>مفيش منتجات مطابقة</div>`;
+  } else {
+    box.innerHTML = list.map(p => `
+      <div class="row" data-id="${p.id}">
+        <img src="${imgUrl(p)}" alt="" onerror="this.style.opacity=.15">
+        <div class="r-main">
+          <div class="r-name">${p.name}</div>
+          <div class="r-sub">
+            <span>${p.cat}</span> •
+            <span class="chip-cond ${p.cond}">${p.cond === "new" ? "جديد" : "مستعمل"}</span>
+          </div>
+        </div>
+        <div class="r-price">${fmt(p.price)} <small>ج.م</small></div>
+        <div class="qty-ctl ${(p.stock ?? 0) <= 0 ? "low" : ""}">
+          <button data-act="minus">－</button>
+          <input type="number" min="0" value="${p.stock ?? 0}" data-act="set">
+          <button data-act="plus">＋</button>
+        </div>
+        <div class="r-actions">
+          <button class="ibtn" data-act="edit" title="تعديل">✎</button>
+          <button class="ibtn del" data-act="del" title="حذف">🗑</button>
+        </div>
+      </div>`).join("");
+  }
+
+  // إحصائيات
+  $("#stCount").textContent = items.length;
+  $("#stQty").textContent = items.reduce((s,p) => s + (Number(p.stock) || 0), 0);
+  $("#stOut").textContent = items.filter(p => (p.stock ?? 0) <= 0).length;
+}
+
+/* أحداث القائمة (تفويض) */
+$("#list").addEventListener("click", e => {
+  const btn = e.target.closest("button");
+  if(!btn) return;
+  const row = e.target.closest(".row"); if(!row) return;
+  const id = +row.dataset.id;
+  const p = items.find(x => x.id === id); if(!p) return;
+  const act = btn.dataset.act;
+  if(act === "plus") { p.stock = (Number(p.stock) || 0) + 1; persist(); render(); flash("تم تحديث الكمية"); }
+  if(act === "minus"){ p.stock = Math.max(0, (Number(p.stock) || 0) - 1); persist(); render(); flash("تم تحديث الكمية"); }
+  if(act === "edit") openForm(id);
+  if(act === "del"){
+    if(confirm("متأكد إنك عايز تحذف: " + p.name + " ؟")){
+      items = items.filter(x => x.id !== id); persist(); render(); flash("تم الحذف");
+    }
+  }
+});
+$("#list").addEventListener("change", e => {
+  const inp = e.target.closest('input[data-act="set"]'); if(!inp) return;
+  const row = e.target.closest(".row"); const id = +row.dataset.id;
+  const p = items.find(x => x.id === id); if(!p) return;
+  p.stock = Math.max(0, Math.floor(Number(inp.value) || 0));
+  persist(); render(); flash("تم تحديث الكمية");
+});
+
+/* الفورم */
+function openForm(id){
+  editingId = id;
+  const p = id == null ? { cond:"new", price:0, old:0, stock:0, rating:4.5, feats:[] } : items.find(x => x.id === id);
+  $("#mTitle").textContent = id == null ? "إضافة منتج" : "تعديل منتج";
+  $("#f_name").value   = p.name || "";
+  $("#f_cat").value    = p.cat || "";
+  $("#f_cond").value   = p.cond || "new";
+  $("#f_price").value  = p.price ?? 0;
+  $("#f_old").value    = p.old ?? 0;
+  $("#f_stock").value  = p.stock ?? 0;
+  $("#f_rating").value = p.rating ?? 4.5;
+  $("#f_specs").value  = p.specs || "";
+  $("#f_feats").value  = (p.feats || []).join("\n");
+  $("#f_prompt").value = p.prompt || "";
+  currentImg = p.img || "";
+  $("#f_img").value = "";
+  updatePreview();
+  // قائمة الأقسام
+  const cats = [...new Set(items.map(x => x.cat).filter(Boolean))];
+  $("#cats").innerHTML = cats.map(c => `<option value="${c}">`).join("");
+  $("#modal").classList.add("open"); $("#overlay").classList.add("open");
+  setTimeout(() => $("#f_name").focus(), 50);
+}
+function closeForm(){ $("#modal").classList.remove("open"); $("#overlay").classList.remove("open"); }
+
+$("#mSave").onclick = () => {
+  const name = $("#f_name").value.trim();
+  if(!name){ flash("اكتب اسم المنتج"); $("#f_name").focus(); return; }
+  const data = {
+    name,
+    cat: $("#f_cat").value.trim() || "عام",
+    cond: $("#f_cond").value,
+    price: Math.max(0, Number($("#f_price").value) || 0),
+    old: Math.max(0, Number($("#f_old").value) || 0),
+    stock: Math.max(0, Math.floor(Number($("#f_stock").value) || 0)),
+    rating: Math.min(5, Math.max(0, Number($("#f_rating").value) || 0)),
+    specs: $("#f_specs").value.trim(),
+    feats: $("#f_feats").value.split("\n").map(s => s.trim()).filter(Boolean),
+    prompt: $("#f_prompt").value.trim(),
+    img: currentImg
+  };
+  if(data.old && data.old <= data.price) data.old = 0; // الخصم لازم يكون أكبر من السعر
+
+  if(editingId == null){
+    data.id = window.SM.nextId(items);
+    data.pop = 50;
+    items.push(data);
+    if(!persist()){ items.pop(); return; } // لو التخزين فشل نرجّع التغيير
+    flash("تمت إضافة المنتج ✓");
+  } else {
+    const target = items.find(x => x.id === editingId);
+    const backup = { ...target };
+    Object.assign(target, data);
+    if(!persist()){ Object.assign(target, backup); return; }
+    flash("تم تعديل المنتج ✓");
+  }
+  render(); closeForm();
+};
+
+/* رفع / إزالة صورة المنتج */
+$("#f_img").onchange = async e => {
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  if(!file.type.startsWith("image/")){ flash("اختار ملف صورة"); return; }
+  try{
+    currentImg = await readAndResize(file);
+    updatePreview();
+    flash("تم تحميل الصورة ✓");
+  }catch(err){ flash("مش قادر أقرأ الصورة"); }
+};
+$("#f_imgRemove").onclick = () => { currentImg = ""; $("#f_img").value = ""; updatePreview(); };
+$("#mCancel").onclick = closeForm;
+$("#mClose").onclick = closeForm;
+$("#overlay").onclick = closeForm;
+$("#modal").onclick = e => { if(e.target.id === "modal") closeForm(); };
+
+$("#addBtn").onclick = () => openForm(null);
+$("#resetBtn").onclick = () => {
+  if(confirm("هيرجع كل المنتجات للنسخة الأصلية ويلغي كل تعديلاتك. متأكد؟")){
+    window.SM.reset();
+    items = JSON.parse(JSON.stringify(window.SEEKMAKO_SEED));
+    persist(); render(); flash("تم إرجاع البيانات الأصلية");
+  }
+};
+/* تصدير ملف products.js الجاهز (شغال مع أي استضافة عادية) */
+$("#exportBtn").onclick = async () => {
+  let content;
+  const js = JSON.stringify(items, null, 2);
+  try{
+    const src = await (await fetch("products.js", { cache:"no-store" })).text();
+    const re = /window\.SEEKMAKO_SEED\s*=\s*\[[\s\S]*?\];/;
+    content = re.test(src)
+      ? src.replace(re, "window.SEEKMAKO_SEED = " + js + ";")
+      : ("window.SEEKMAKO_SEED = " + js + ";\n" + src);
+  }catch(e){
+    content = "window.SEEKMAKO_SEED = " + js + ";\n";
+  }
+  const blob = new Blob([content], { type:"application/javascript;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "products.js";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  flash("تم تنزيل products.js — ارفعه مكان الملف القديم على الاستضافة");
+};
+$("#q").oninput = e => { filter = e.target.value; render(); };
+
+/* ============ كلمة السر / شاشة القفل ============ */
+const DEFAULT_PASS = "1234";            // ← غيّرها من زرار "🔑 كلمة السر" بعد أول دخول
+const PASS_KEY = "seekmako_admin_pass"; // كلمة السر (مشفّرة) تتخزن في المتصفح
+const AUTH_KEY = "seekmako_admin_auth"; // حالة الدخول للجلسة الحالية
+function hash(s){
+  let h = 5381;
+  for(let i = 0; i < s.length; i++){ h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; }
+  return "h" + h.toString(16);
+}
+function passHash(){ return localStorage.getItem(PASS_KEY) || hash(DEFAULT_PASS); }
+function unlock(){ $("#lock").classList.add("hidden"); }
+
+function tryLogin(){
+  if(hash($("#pw").value) === passHash()){
+    sessionStorage.setItem(AUTH_KEY, "1");
+    $("#pwErr").textContent = "";
+    unlock();
+  } else {
+    $("#pwErr").textContent = "كلمة السر غلط، حاول تاني";
+    $("#pw").value = ""; $("#pw").focus();
+  }
+}
+$("#pwGo").onclick = tryLogin;
+$("#pw").addEventListener("keydown", e => { if(e.key === "Enter") tryLogin(); });
+if(sessionStorage.getItem(AUTH_KEY) === "1") unlock();
+else setTimeout(() => $("#pw").focus(), 100);
+
+/* تغيير كلمة السر */
+function openPw(){
+  $("#cpCur").value = $("#cpNew").value = $("#cpCf").value = ""; $("#cpErr").textContent = "";
+  $("#pwModal").classList.add("open"); $("#pwOverlay").classList.add("open");
+}
+function closePw(){ $("#pwModal").classList.remove("open"); $("#pwOverlay").classList.remove("open"); }
+$("#pwBtn").onclick = openPw;
+$("#pwClose").onclick = closePw;
+$("#cpCancel").onclick = closePw;
+$("#pwOverlay").onclick = closePw;
+$("#pwModal").onclick = e => { if(e.target.id === "pwModal") closePw(); };
+$("#cpSave").onclick = () => {
+  const cur = $("#cpCur").value, nw = $("#cpNew").value, cf = $("#cpCf").value;
+  if(hash(cur) !== passHash()){ $("#cpErr").textContent = "كلمة السر الحالية غلط"; return; }
+  if(nw.length < 4){ $("#cpErr").textContent = "كلمة السر الجديدة لازم 4 حروف على الأقل"; return; }
+  if(nw !== cf){ $("#cpErr").textContent = "الكلمتين الجداد مش متطابقين"; return; }
+  localStorage.setItem(PASS_KEY, hash(nw));
+  sessionStorage.setItem(AUTH_KEY, "1");
+  closePw(); flash("تم تغيير كلمة السر ✓");
+};
+
+/* تشغيل */
+render();
+
+/* ضغط أوتوماتيكي للصور القديمة الكبيرة + إبلاغ المستخدم بمكان الحفظ فعليًا */
+(async () => {
+  let changed = false;
+  for(const p of items){
+    if(typeof p.img === "string" && p.img.startsWith("data:image") && p.img.length > 150000){
+      const small = await shrinkDataUrl(p.img, 640, 0.6);
+      if(small.length < p.img.length){ p.img = small; changed = true; }
+    }
+  }
+  const needSync = !(Array.isArray(window.SEEKMAKO_SAVED) && window.SEEKMAKO_SAVED.length);
+  if(!(changed || needSync)) return;
+  const req = persist();   // بيحفظ في المتصفح + بيبعت للسيرفر لو موجود
+  render();
+  let onServer = false;
+  if(req && typeof req.then === "function"){ const r = await req; onServer = !!(r && r.ok); }
+  if(onServer) flash("تم رفع بياناتك للسيرفر — هتظهر لكل الأجهزة ✓");
+  else if(changed) flash("تم ضغط الصور ✓ — للنشر للكل: اضغط «تصدير ملف البيانات»");
+  else flash("اتحفظت على الجهاز ده. للنشر للكل: اضغط «تصدير ملف البيانات» وارفع products.js");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+
+Sitemap: https://computerzone.eu.org/sitemap.xml
+
+# سيجماكو - متجر قطع الهارد وير
