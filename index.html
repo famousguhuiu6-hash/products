@@ -3,8 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>سيك ماكو | قطع هارد وير جديدة ومستعملة</title>
-<meta name="description" content="سيك ماكو - متجرك لقطع الهارد وير: كروت شاشة، معالجات، رامات، لوحات أم وكل مستلزمات الكمبيوتر. جديد ومستعمل بأسعار منافسة.">
+<title>سيجماكو | قطع هارد وير جديدة ومستعملة - كروت شاشة ومعالجات ورامات</title>
+<meta name="description" content="سيجماكو متجرك لقطع الهارد وير: كروت شاشة، معالجات، رامات، لوحات أم، تخزين وملحقات كمبيوتر. جديد ومستعمل بضمان وبأسعار منافسة، وتوصيل لكل المحافظات.">
+<meta name="keywords" content="سيجماكو, قطع هارد وير, كروت شاشة, معالجات, رامات, لوحات أم, تخزين, كمبيوتر, جديد ومستعمل">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="سيجماكو">
+<meta property="og:title" content="سيجماكو | قطع هارد وير جديدة ومستعملة">
+<meta property="og:description" content="سيجماكو متجرك لقطع الهارد وير الجديدة والمستعملة بضمان وبأسعار منافسة.">
+<meta property="og:image" content="logo.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="سيجماكو | قطع هارد وير">
+<meta name="twitter:description" content="سيجماكو متجرك لقطع الهارد وير الجديدة والمستعملة بضمان.">
+<meta name="twitter:image" content="logo.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Store",
+  "name": "سيجماكو",
+  "alternateName": "Sik Mako",
+  "description": "متجر قطع هارد وير جديدة ومستعملة: كروت شاشة، معالجات، رامات، لوحات أم وملحقات كمبيوتر.",
+  "image": "logo.svg",
+  "logo": "logo.svg",
+  "areaServed": "EG"
+}
+</script>
 <style>
   :root{
     --bg:#0b0f19;
@@ -46,7 +68,12 @@
     border-bottom:1px solid var(--line);
   }
   .nav{display:flex;align-items:center;gap:18px;height:70px}
-  .logo{display:flex;align-items:center;font-weight:800;letter-spacing:.3px}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.3px}
+  .logo .brand-name{
+    font-size:23px;font-weight:800;line-height:1;white-space:nowrap;
+    background:linear-gradient(90deg,var(--brand),var(--accent));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
   .logo .mark{
     display:flex;align-items:center;border-radius:12px;
     background:#fff;box-shadow:0 5px 16px rgba(0,0,0,.28);padding:6px 14px;
@@ -287,6 +314,7 @@
     .foot-grid{grid-template-columns:1fr}
     .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
     .card h3{font-size:15px}
+    .logo .brand-name{font-size:19px}
   }
 </style>
 </head>
@@ -297,6 +325,7 @@
   <div class="wrap nav">
     <a href="#top" class="logo">
       <span class="mark"><img src="logo.svg" alt="Sik Mako"></span>
+      <span class="brand-name">سيجماكو</span>
     </a>
     <nav class="nav-links" id="navLinks">
       <a href="#products">المنتجات</a>
@@ -319,7 +348,7 @@
     <div>
       <span class="pill">✦ قطع أصلية • جديد ومستعمل بضمان</span>
       <h1>كل قطع <span>الهارد وير</span> اللي محتاجها في مكان واحد</h1>
-      <p>من كروت الشاشة والمعالجات لأه الرامات ولوحات الأم والتخزين. سيك ماكو بيوفرلك قطع جديدة بحالة المصنع وقطع مستعملة مضمونة بأسعار تنافسية.</p>
+      <p>من كروت الشاشة والمعالجات لأه الرامات ولوحات الأم والتخزين. سيجماكو بيوفرلك قطع جديدة بحالة المصنع وقطع مستعملة مضمونة بأسعار تنافسية.</p>
       <div class="hero-cta">
         <a href="#products" class="btn btn-primary">🛍 تسوّق الآن</a>
         <a href="#used" class="btn btn-ghost">♻️ شوف المستعمل</a>
@@ -331,8 +360,7 @@
       </div>
     </div>
     <div class="hero-visual">
-      <img src="/api/ide/v1/text_to_image?prompt=modern%20gaming%20PC%20components%20flat%20lay%20motherboard%20graphics%20card%20ram%20rgb%20dark%20studio%20background%20product%20photography&image_size=landscape_4_3"
-           alt="قطع هارد وير" onerror="this.style.display='none'">
+      <img id="heroImg" alt="قطع هارد وير">
       <div class="tag">🔧 ضمان على كل القطع</div>
     </div>
   </div>
@@ -407,6 +435,7 @@
       <div>
         <a href="#top" class="logo" style="margin-bottom:12px">
           <span class="mark"><img src="logo.svg" alt="Sik Mako"></span>
+          <span class="brand-name">سيجماكو</span>
         </a>
         <p>متجرك المتخصص في قطع الهارد وير الجديدة والمستعملة. جودة مضمونة وأسعار منافسة وخدمة عملاء على مدار الأسبوع.</p>
         <div class="socials">
@@ -445,7 +474,7 @@
         </ul>
       </div>
     </div>
-    <div class="copy">© 2026 سيك ماكو — جميع الحقوق محفوظة. &nbsp;·&nbsp; <a href="admin.html" style="color:var(--brand);font-weight:700">لوحة إدارة المنتجات</a></div>
+    <div class="copy">© 2026 سيجماكو — جميع الحقوق محفوظة. &nbsp;·&nbsp; <a href="admin.html" style="color:var(--brand);font-weight:700">لوحة إدارة المنتجات</a></div>
   </div>
 </footer>
 
@@ -467,19 +496,43 @@
 
 <div class="toast" id="toast">تمت الإضافة إلى السلة ✓</div>
 
+<script src="data.js"></script>
 <script src="products.js"></script>
 <script>
 /* ============ تحميل المنتجات من الملف المشترك products.js ============ */
-let PRODUCTS = window.SM.load();
+/* لو products.js نسخة قديمة/مش متاحة، نرجّع للبيانات الأصلية عشان الصفحة متوقفش خالص */
+function loadProducts(){
+  if(window.SM && typeof window.SM.load === "function"){
+    try{ return window.SM.load(); }catch(e){}
+  }
+  if(Array.isArray(window.SEEKMAKO_SAVED) && window.SEEKMAKO_SAVED.length) return window.SEEKMAKO_SAVED;
+  try{
+    const a = JSON.parse(localStorage.getItem("seekmako_products") || "null");
+    if(Array.isArray(a) && a.length) return a;
+  }catch(e){}
+  return (window.SEEKMAKO_SEED || []).slice();
+}
+let PRODUCTS = loadProducts();
 
 /* ============ State ============ */
 let state = { cond:"all", cat:"الكل", q:"", sort:"pop" };
 let cart = JSON.parse(localStorage.getItem("seekmako_cart") || "[]");
 
-let CATS = [...new Set(PRODUCTS.map(p => p.cat))];
+let CATS = [...new Set(PRODUCTS.map(p => p.cat).filter(Boolean))];
 const $ = s => document.querySelector(s);
-// لو فيه صورة مرفوعة بنستخدمها، وإلا نولّد صورة من الوصف
-const imgUrl = p => p.img || `/api/ide/v1/text_to_image?prompt=${encodeURIComponent(p.prompt || p.name)}&image_size=landscape_4_3`;
+/* لو فيه صورة مرفوعة بنستخدمها، وإلا نولّد صورة محلية فيها اسم القطعة (مش محتاجة نت) */
+function phTile(name, cat){
+  const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">'
+    + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2436"/><stop offset="1" stop-color="#0f1626"/></linearGradient></defs>'
+    + '<rect width="640" height="480" fill="url(#g)"/>'
+    + '<text x="320" y="198" text-anchor="middle" fill="#22d3a6" font-family="Tahoma,Arial" font-size="30" font-weight="bold">سيجماكو</text>'
+    + '<text x="320" y="252" text-anchor="middle" fill="#e8edf7" font-family="Tahoma,Arial" font-size="26">' + esc(name) + '</text>'
+    + '<text x="320" y="300" text-anchor="middle" fill="#93a1bd" font-family="Tahoma,Arial" font-size="20">' + esc(cat) + '</text>'
+    + '</svg>';
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+const imgUrl = p => p.img || phTile(p.name, p.cat);
 const fmt = n => n.toLocaleString("ar-EG");
 
 /* ============ Render chips ============ */
@@ -496,10 +549,11 @@ function renderChips(){
 
 /* ============ Filter + Sort ============ */
 function filtered(){
+  const q = state.q || "";
   let list = PRODUCTS.filter(p =>
     (state.cond === "all" || p.cond === state.cond) &&
     (state.cat === "الكل" || p.cat === state.cat) &&
-    (p.name.includes(state.q) || p.cat.includes(state.q) || p.specs.includes(state.q))
+    (!q || (p.name||"").includes(q) || (p.cat||"").includes(q) || (p.specs||"").includes(q))
   );
   if(state.sort === "low")  list.sort((a,b) => a.price - b.price);
   if(state.sort === "high") list.sort((a,b) => b.price - a.price);
@@ -629,7 +683,7 @@ function renderCart(){
     <div class="sum-row"><span>الإجمالي الفرعي</span><span>${fmt(sub)} ج.م</span></div>
     <div class="sum-row"><span>الشحن</span><span>${ship ? fmt(ship) + " ج.م" : "مجاني"}</span></div>
     <div class="sum-row total"><span>الإجمالي</span><b>${fmt(sub + ship)} ج.م</b></div>
-    <a class="btn btn-primary" style="justify-content:center" href="https://wa.me/201203062501?text=${encodeURIComponent("طلب من سيك ماكو:\n" + cart.map(c => { const p = PRODUCTS.find(x => x.id === c.id); return `${p.name} × ${c.qty}`; }).join("\n") + `\nالإجمالي: ${sub + ship} ج.م`)}" target="_blank" rel="noopener">💬 إتمام الطلب عبر واتساب</a>`;
+    <a class="btn btn-primary" style="justify-content:center" href="https://wa.me/201203062501?text=${encodeURIComponent("طلب من سيجماكو:\n" + cart.map(c => { const p = PRODUCTS.find(x => x.id === c.id); return `${p.name} × ${c.qty}`; }).join("\n") + `\nالإجمالي: ${sub + ship} ج.م`)}" target="_blank" rel="noopener">💬 إتمام الطلب عبر واتساب</a>`;
 }
 
 /* ============ Drawer ============ */
@@ -663,14 +717,14 @@ document.querySelectorAll("#condSeg button").forEach(b => b.onclick = () => {
 
 /* ============ إعادة تحميل البيانات فورًا لو الإدارة عدّلت المنتجات ============ */
 function refreshProducts(){
-  PRODUCTS = window.SM.load();
-  CATS = [...new Set(PRODUCTS.map(p => p.cat))];
+  PRODUCTS = loadProducts();
+  CATS = [...new Set(PRODUCTS.map(p => p.cat).filter(Boolean))];
   renderChips();
   renderGrid();
   renderCart();
 }
 // لما صفحة الإدارة تحفظ، التاب ده يتحدّث لوحده
-window.addEventListener("storage", e => { if(!e.key || e.key === window.SM.KEY) refreshProducts(); });
+window.addEventListener("storage", e => { if(!e.key || e.key === "seekmako_products") refreshProducts(); });
 // ولما ترجع للتاب تاني
 document.addEventListener("visibilitychange", () => { if(!document.hidden) refreshProducts(); });
 window.addEventListener("focus", refreshProducts);
@@ -681,11 +735,12 @@ document.addEventListener("error", e => {
   if(t && t.tagName === "IMG" && !t.dataset.fb){
     t.dataset.fb = "1";
     t.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480"><rect width="640" height="480" fill="#1b2436"/><text x="320" y="248" text-anchor="middle" fill="#93a1bd" font-family="Tahoma,Arial" font-size="30">سيك ماكو</text></svg>');
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480"><rect width="640" height="480" fill="#1b2436"/><text x="320" y="248" text-anchor="middle" fill="#93a1bd" font-family="Tahoma,Arial" font-size="30">سيجماكو</text></svg>');
   }
 }, true);
 
 /* ============ Init ============ */
+$("#heroImg").src = phTile("قطع هارد وير", "جديد ومستعمل بضمان");
 renderChips();
 renderGrid();
 renderCart();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة الإدارة | سيك ماكو</title>
+<title>لوحة الإدارة | سيجماكو</title>
 <style>
   :root{
     --bg:#0b0f19; --bg-2:#111726; --card:#151c2c; --card-2:#1b2436;
@@ -186,6 +186,7 @@
     </label>
     <button class="btn btn-primary" id="addBtn">➕ إضافة منتج</button>
     <button class="btn btn-ghost" id="resetBtn">↺ إرجاع الافتراضي</button>
+    <button class="btn btn-ghost" id="exportBtn">⬇️ تصدير ملف البيانات</button>
   </div>
 
   <div class="stats">
@@ -292,6 +293,7 @@
 
 <div class="toast" id="toast">تم الحفظ ✓</div>
 
+<script src="data.js"></script>
 <script src="products.js"></script>
 <script>
 let items = window.SM.load();
@@ -300,7 +302,18 @@ let filter = "";
 let currentImg = "";   // صورة المنتج (Base64) أثناء التعديل
 const $ = s => document.querySelector(s);
 const fmt = n => Number(n || 0).toLocaleString("ar-EG");
-const imgUrl = p => p.img || `/api/ide/v1/text_to_image?prompt=${encodeURIComponent((p.prompt || p.name || "computer hardware").toString())}&image_size=landscape_4_3`;
+/* صورة المنتج: المرفوعة لو موجودة، وإلا صورة محلية مدمجة فيها اسم القطعة (مش محتاجة نت) */
+function phTile(name, cat){
+  const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240">'
+    + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2436"/><stop offset="1" stop-color="#0f1626"/></linearGradient></defs>'
+    + '<rect width="320" height="240" fill="url(#g)"/>'
+    + '<text x="160" y="104" text-anchor="middle" fill="#22d3a6" font-family="Tahoma,Arial" font-size="18" font-weight="bold">سيجماكو</text>'
+    + '<text x="160" y="136" text-anchor="middle" fill="#e8edf7" font-family="Tahoma,Arial" font-size="14">' + esc(name) + '</text>'
+    + '</svg>';
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+const imgUrl = p => p.img || phTile(p.name, p.cat);
 
 /* حفظ + إشعار */
 let toastTimer;
@@ -309,10 +322,10 @@ function flash(msg){
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1500);
 }
 function persist(){
-  try{ window.SM.save(items); return true; }
+  try{ return window.SM.save(items); }
   catch(e){
     flash("مساحة التخزين امتلّت — شيل صورة قديمة أو استخدم صور أصغر");
-    return false;
+    return null;
   }
 }
 
@@ -503,8 +516,31 @@ $("#modal").onclick = e => { if(e.target.id === "modal") closeForm(); };
 $("#addBtn").onclick = () => openForm(null);
 $("#resetBtn").onclick = () => {
   if(confirm("هيرجع كل المنتجات للنسخة الأصلية ويلغي كل تعديلاتك. متأكد؟")){
-    window.SM.reset(); items = window.SM.load(); render(); flash("تم إرجاع البيانات الأصلية");
+    window.SM.reset();
+    items = JSON.parse(JSON.stringify(window.SEEKMAKO_SEED));
+    persist(); render(); flash("تم إرجاع البيانات الأصلية");
   }
+};
+/* تصدير ملف products.js الجاهز (شغال مع أي استضافة عادية) */
+$("#exportBtn").onclick = async () => {
+  let content;
+  const js = JSON.stringify(items, null, 2);
+  try{
+    const src = await (await fetch("products.js", { cache:"no-store" })).text();
+    const re = /window\.SEEKMAKO_SEED\s*=\s*\[[\s\S]*?\];/;
+    content = re.test(src)
+      ? src.replace(re, "window.SEEKMAKO_SEED = " + js + ";")
+      : ("window.SEEKMAKO_SEED = " + js + ";\n" + src);
+  }catch(e){
+    content = "window.SEEKMAKO_SEED = " + js + ";\n";
+  }
+  const blob = new Blob([content], { type:"application/javascript;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "products.js";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  flash("تم تنزيل products.js — ارفعه مكان الملف القديم على الاستضافة");
 };
 $("#q").oninput = e => { filter = e.target.value; render(); };
 
@@ -559,7 +595,7 @@ $("#cpSave").onclick = () => {
 /* تشغيل */
 render();
 
-/* ضغط أوتوماتيكي للصور القديمة الكبيرة عشان توفّر مساحة */
+/* ضغط أوتوماتيكي للصور القديمة الكبيرة + إبلاغ المستخدم بمكان الحفظ فعليًا */
 (async () => {
   let changed = false;
   for(const p of items){
@@ -568,7 +604,15 @@ render();
       if(small.length < p.img.length){ p.img = small; changed = true; }
     }
   }
-  if(changed){ persist(); render(); flash("تم ضغط الصور القديمة لتوفير مساحة ✓"); }
+  const needSync = !(Array.isArray(window.SEEKMAKO_SAVED) && window.SEEKMAKO_SAVED.length);
+  if(!(changed || needSync)) return;
+  const req = persist();   // بيحفظ في المتصفح + بيبعت للسيرفر لو موجود
+  render();
+  let onServer = false;
+  if(req && typeof req.then === "function"){ const r = await req; onServer = !!(r && r.ok); }
+  if(onServer) flash("تم رفع بياناتك للسيرفر — هتظهر لكل الأجهزة ✓");
+  else if(changed) flash("تم ضغط الصور ✓ — للنشر للكل: اضغط «تصدير ملف البيانات»");
+  else flash("اتحفظت على الجهاز ده. للنشر للكل: اضغط «تصدير ملف البيانات» وارفع products.js");
 })();
 </script>
 </body>

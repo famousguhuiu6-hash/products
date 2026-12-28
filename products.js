@@ -1,5 +1,5 @@
 /* ============================================================
-   سيك ماكو — ملف البيانات المشترك
+   سيجماكو — ملف البيانات المشترك
    بيشتغل مع index.html (الموقع) و admin.html (لوحة الإدارة)
    التعديلات بتتخزن في متصفح الجهاز (localStorage).
    ============================================================ */
@@ -57,8 +57,14 @@ window.SEEKMAKO_SEED = [
 
 window.SM = {
   KEY: "seekmako_products",
-  /* تحميل المنتجات: من المتصفح لو موجودة، وإلا من النسخة الأصلية */
+  /* تحميل المنتجات:
+     1) بيانات السيرفر المشتركة (لو موجودة) — دي اللي بتظهر لكل الأجهزة
+     2) تخزين المتصفح
+     3) النسخة الأصلية */
   load(){
+    if(Array.isArray(window.SEEKMAKO_SAVED) && window.SEEKMAKO_SAVED.length){
+      return window.SEEKMAKO_SAVED;
+    }
     try{
       const raw = localStorage.getItem(this.KEY);
       if(raw){
@@ -68,7 +74,21 @@ window.SM = {
     }catch(e){}
     return JSON.parse(JSON.stringify(window.SEEKMAKO_SEED));
   },
-  save(list){ localStorage.setItem(this.KEY, JSON.stringify(list)); },
+  /* الحفظ: في المتصفح + على السيرفر (لو متاح) عشان كل الأجهزة تشوف نفس البيانات */
+  save(list){
+    let err = null;
+    try{ localStorage.setItem(this.KEY, JSON.stringify(list)); }catch(e){ err = e; }
+    let req = null;
+    try{
+      req = fetch("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(list)
+      }).catch(() => null);
+    }catch(e){}
+    if(err) throw err;
+    return req;
+  },
   reset(){ localStorage.removeItem(this.KEY); },
   nextId(list){ return list.reduce((m,p) => Math.max(m, Number(p.id) || 0), 0) + 1; }
 };
